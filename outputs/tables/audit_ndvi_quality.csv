@@ -1,0 +1,6 @@
+dataset,n_rows,column,column_exists,n_missing,share_missing,n_below_zero,min,max,mean,median,n_groups,n_degenerate_groups,share_degenerate_groups
+fitur_bulanan_2021_2025_revisi,18000,ndvi_mean,True,1729,0.096056,688,-1.0,0.957446813583374,0.537376,0.580562,16271.0,16271.0,1.0
+fitur_musiman_titik_2021_2025,2500,ndvi_mean,True,0,0.0,98,-0.5747599601745605,0.9018344283103944,0.560973,0.594528,2500.0,2500.0,1.0
+data_sawah_lombok,100,NDVI,True,100,1.0,0,,,,,,,
+gabungan_ndvi_s1_bulanan,5,ndvi_rata2,True,1,0.2,0,0.3133030432506862,0.5783823061287022,0.446602,0.44736,,,
+ndvi_s2_bulanan,5,ndvi_rata2,True,1,0.2,0,0.3133030432506862,0.5783823061287022,0.446602,0.44736,,,

@@ -1,0 +1,3 @@
+dataset,lon_col,lat_col,n_rows,n_null,n_zero,n_outside_bbox,share_outside_bbox,n_outside_lombok_island,n_duplicate_coords,share_duplicate_coords,n_unique_coords,lon_min,lon_max,lat_min,lat_max
+data_sawah_lombok,Longitude,Latitude,100,0,0,25,0.25,0,0,0.0,100,116.1008754202627,116.49733922298404,-8.889656693735024,-8.502000438810104
+titik_sawah_mentah,lon,lat,600,0,0,64,0.106667,0,0,0.0,600,116.10421108745965,116.43910302537944,-8.947873964091187,-8.414454348381014

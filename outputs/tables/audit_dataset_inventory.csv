@@ -1,0 +1,16 @@
+dataset,relative_path,n_rows,n_cols,columns,size_bytes,sha256
+data_sawah_lombok,data\raw\data_sawah_lombok.csv,100,3,"Longitude, Latitude, NDVI",3994,2de1d3d3a80ca6471b51b74e6d4e86f69c665bced2baaa88ff46943b34bc1026
+titik_sawah_mentah,data\interim\titik_sawah_mentah.csv,600,3,"id_titik, lon, lat",26807,f2093c2f1c4850b661563255c8b537a3432c8ec4345337f26d8821a679799c5b
+s1_vh_vv_lombok_tengah,data\interim\s1_vh_vv_lombok_tengah.csv,27,3,"tanggal, VH, VV",1389,e039f1945cf083f919c14750090d8ad1a6293493dcb0d99fce59f036a3703c78
+fitur_bulanan_2021_2025_revisi,data\processed\fitur_bulanan_2021_2025_revisi.csv,18000,16,"bulan, desa, elevasi, hari_kering, hujan_total, kecamatan, lat, lon, ndvi_max, ndvi_mean, ndvi_min, tahun, tanggal, vh_mean, vv_mean, label_gagal",3546653,465ef0b367edf3fec4d8737f04bbd1277ec6c2585a9bd4d14644c9be62ae0fef
+fitur_musiman_titik_2021_2025,data\processed\fitur_musiman_titik_2021_2025.csv,2500,19,"bulan_mulai, desa, elevasi, hari_kering, hujan_musim_hujan, hujan_musim_kemarau, hujan_total, kecamatan, lat, lon, musim_ke, ndvi_max, ndvi_mean, ndvi_min, tahun_mulai, tanggal_mulai, vh_mean, vv_mean, label_gagal",581532,3900dc34a33e0b3ad2d905fbef80d91fe1db7254d25d54164e9eaa76fb02b83a
+chirps_harian,data\interim\hasil_gee\chirps_harian.csv,181,2,"hujan_mm, tanggal",5224,75b93d5e041c0c27847ac84cd9d25fbedfb3e21cb12cc28d95a9e63fab0a998c
+chirps_mingguan,data\interim\hasil_gee\chirps_mingguan.csv,26,2,"tanggal, hujan_mm",803,eff9b93b7b77ed8936a07c115e416fcfdb43d7095911c4dd051883fc8b52b1d7
+gabungan_ndvi_s1_bulanan,data\interim\hasil_gee\gabungan_ndvi_s1_bulanan.csv,5,6,"bulan, ndvi_rata2, n_citra, VV_dB, VH_dB, VH_minus_VV_dB",479,36f3737156f451a32cfefec98bfbf9d0bef0c7989e8ffbc7ede04ed04c169967
+ndvi_s2_bulanan,data\interim\hasil_gee\ndvi_s2_bulanan.csv,5,2,"bulan, ndvi_rata2",142,f2119e51c64a2d6cc379274272bb44707120d07d792f558324c8ac397db198cf
+s1_ascending_jumlah_per_bulan,data\interim\hasil_gee\s1_ascending_jumlah_per_bulan.csv,10,13,"tahun, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12",334,6d5873579ec8d38c6272ae89b86b45868aadc4a8843c500dbd788fcb7d75c1e2
+s1_bulanan_descending,data\interim\hasil_gee\s1_bulanan_descending.csv,5,5,"bulan, n_citra, VV_dB, VH_dB, VH_minus_VV_dB",389,0971289cdbd30b27e7210218d43d2393ae008755af8ceb4db5c84a5bae7a2073
+s1_descending_jumlah_per_bulan,data\interim\hasil_gee\s1_descending_jumlah_per_bulan.csv,10,13,"tahun, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12",334,9ae558332f9c4f54559b759817d2b48620e54926bfdeeb1c9a3e2fdb3d7f71de
+s1_vh_vv_per_tanggal,data\interim\hasil_gee\s1_vh_vv_per_tanggal.csv,27,3,"tanggal, VH, VV",1389,e039f1945cf083f919c14750090d8ad1a6293493dcb0d99fce59f036a3703c78
+s1_vh_vv_per_tanggal_ascending,data\interim\hasil_gee\s1_vh_vv_per_tanggal_ascending.csv,15,3,"tanggal, VH, VV",785,308c96de1c71beb8aa07ae832d32564a9b5fa4ba52c8c7d2b936a98944835692
+uji_hujan_vh,data\interim\hasil_gee\uji_hujan_vh.csv,27,6,"tanggal, VH, VV, hujan_3hari, VH_tren, VH_sisa",2979,ae237ad3547ee2649ae245e2cd43267e6b3f54382b751baebf7a59e0a534a93d

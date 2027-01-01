@@ -1,0 +1,15 @@
+item,value
+execution_status,deferred
+reason,Menunggu perbaikan titik sawah dan ekstraksi NDVI buffer 20 m; ambang baseline tidak diubah.
+input_file,D:\workshop\eart-citra\data\processed\fitur_bulanan_sawah_2019_2025.csv
+input_file_exists,False
+BUFFER_M,20
+BULAN_FITUR,"11,12,1"
+BULAN_LABEL,"2,3,4"
+MIN_OBS_LABEL,2
+MIN_MUSIM_BASE,3
+PCT_BATAS,-0.2
+Z_BATAS,-1.0
+ABS_BATAS,
+monthly_label_gagal_nonnull,0
+seasonal_label_gagal_nonnull,0

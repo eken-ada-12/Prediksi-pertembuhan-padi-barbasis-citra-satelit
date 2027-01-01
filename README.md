@@ -4,7 +4,7 @@
 
 **Prediksi Pertumbuhan Padi Berbasis Citra Satelit di Lombok Tengah** — proyek penelitian tahap awal untuk membangun sistem peringatan dini risiko penurunan pertumbuhan padi berbasis data penginderaan jauh dan indikator iklim dengan pendekatan *Machine Learning*. Fokus wilayah adalah Kabupaten Lombok Tengah, Provinsi Nusa Tenggara Barat.
 
-Repository ini saat ini berisi eksplorasi Google Earth Engine (GEE), kumpulan CSV hasil ekstraksi fitur titik dan agregasi wilayah, serta satu rancangan pipeline pembentukan label proksi yang belum dieksekusi penuh pada data asli.
+Repository ini telah direfaktor menjadi struktur proyek Data Science/ML yang terorganisasi (`data/`, `notebooks/`, `src/`, `outputs/`, `docs/`), berisi eksplorasi Google Earth Engine (GEE), 15 CSV hasil ekstraksi fitur titik dan agregasi wilayah dengan checksum terverifikasi, modul Python siap GEE, tabel audit kualitas data, serta rancangan pipeline pembentukan label proksi yang belum dieksekusi penuh pada data asli.
 
 ## 2. Latar Belakang
 
@@ -25,7 +25,7 @@ Arah pengembangan selanjutnya (belum terimplementasi) adalah integrasi indikator
 
 ## 4. Sumber dan Struktur Data
 
-Seluruh data merupakan berkas CSV hasil ekspor/ekstraksi Google Earth Engine dan tabel lokal. Tidak ditemukan berkas `.py`, `environment.yml`, atau `pyproject.toml`; dependensi Python kini dideklarasikan pada `requirements.txt` dan konfigurasi lingkungan pada `.env.example`. Tabel berikut merangkum 15 dataset CSV aktif (5 di root dan 10 di `hasil_gee/`); terdapat pula 3 berkas duplikat checkpoint CSV di folder `.ipynb_checkpoints/`.
+Seluruh data merupakan berkas CSV hasil ekspor/ekstraksi Google Earth Engine dan tabel lokal. Dependensi Python dideklarasikan pada `requirements.txt`, konfigurasi lingkungan pada `.env.example`, dan kode sumber terstruktur di `src/`. Tabel berikut merangkum 15 dataset CSV aktif yang telah dipindahkan ke `data/raw/`, `data/interim/`, dan `data/processed/`; pemetaan path lengkap ada pada §6 dan inventaris checksum ada pada `outputs/tables/audit_dataset_inventory.csv`. Tiga berkas checkpoint CSV duplikat serta berkas eksploratif/checkpoint yang disetujui telah dihapus tanpa mengubah isi dataset aktif (multiset SHA256 identik sebelum dan sesudah pemindahan).
 
 ### 4.1 Dataset pada root workspace
 
@@ -37,9 +37,9 @@ Seluruh data merupakan berkas CSV hasil ekspor/ekstraksi Google Earth Engine dan
 | `fitur_musiman_titik_2021_2025.csv` | CSV | 2.500 × 19 | `tahun_mulai`, `bulan_mulai`, `tanggal_mulai`, `musim_ke`, `kecamatan`, `desa`, `lat`, `lon`, `elevasi`, `ndvi_mean`, `ndvi_max`, `ndvi_min`, `vh_mean`, `vv_mean`, `hujan_total`, `hari_kering`, `hujan_musim_hujan`, `hujan_musim_kemarau`, `label_gagal` | 5 musim tanam: Nov 2021–Mei 2022 hingga Nov 2025–Mei 2026 | Fitur agregat per musim dari 500 titik acak × 5 musim, dihasilkan `Untitled3.ipynb` sel 1. `kecamatan`/`desa` berisi `Titik_Acak`; `label_gagal` seluruhnya `NaN`. |
 | `fitur_bulanan_2021_2025_revisi.csv` | CSV | 18.000 × 16 | `tahun`, `bulan`, `tanggal`, `kecamatan`, `desa`, `lat`, `lon`, `elevasi`, `ndvi_mean`, `ndvi_max`, `ndvi_min`, `vh_mean`, `vv_mean`, `hujan_total`, `hari_kering`, `label_gagal` | Jan 2021–Des 2025 (60 bulan) | Fitur bulanan 300 titik acak × 60 bulan, dihasilkan `Untitled3.ipynb` sel 3. `kecamatan`/`desa` berisi `Tidak_Diketahui`; 1.729 nilai NDVI `NaN` (9,61%); `label_gagal` seluruhnya `NaN`. |
 
-### 4.2 Dataset pada `hasil_gee/`
+### 4.2 Dataset pada `data/interim/hasil_gee/`
 
-Semua berkas pada folder ini ditulis oleh `Untitled2.ipynb` (sel 15–20) menggunakan agregasi pada batas kabupaten Lombok Tengah (`FAO/GAUL/2015/level2`) yang dipotong dengan masker `ESA/WorldCover/v200` kelas 40 (luas cropland terhitung 38.193,94 ha pada sel 10).
+Semua berkas pada folder ini ditulis oleh `02_regional_multisensor_timeseries.ipynb` (sel 15–20) menggunakan agregasi pada batas kabupaten Lombok Tengah (`FAO/GAUL/2015/level2`) yang dipotong dengan masker `ESA/WorldCover/v200` kelas 40 (luas cropland terhitung 38.193,94 ha pada sel 10).
 
 | Berkas | Baris × Kolom | Variabel | Periode | Keterangan |
 |---|---|---|---|---|
@@ -58,7 +58,7 @@ Sumber citra dan data pendukung GEE yang digunakan langsung dalam kode: `COPERNI
 
 ## 5. Metodologi dan Alur Analisis
 
-Alur di bawah ini merekonstruksi urutan aktual berdasarkan isi sel notebook, bukan rencana masa depan. Terdapat **dua jalur eksperimen yang belum sepenuhnya disatukan**: (A) eksplorasi agregat tingkat kabupaten pada `Untitled.ipynb`–`Untitled2.ipynb`, dan (B) ekstraksi fitur per titik pada `Untitled3.ipynb` serta rancangan lanjutan pada `pipeline_label_proksi_padi.ipynb`.
+Alur di bawah ini merekonstruksi urutan aktual berdasarkan isi sel notebook, bukan rencana masa depan. Nama notebook lama (`Untitled*.ipynb`, `pipeline_label_proksi_padi.ipynb`) dipetakan ke nama baru pada §6. Terdapat **dua jalur eksperimen yang belum sepenuhnya disatukan**: (A) eksplorasi agregat tingkat kabupaten pada `01_sentinel2_ndii_exploration.ipynb`–`02_regional_multisensor_timeseries.ipynb`, dan (B) ekstraksi fitur per titik pada `03_spatiotemporal_feature_extraction.ipynb` serta rancangan lanjutan pada `04_proxy_label_pipeline.ipynb`.
 
 ### 5.1 Data lokasi sawah dan wilayah
 
@@ -115,7 +115,7 @@ Perlu membedakan secara tegas dua hal yang sering tertukar:
 
 **A. Keberhasilan ekstraksi secara teknis — TERBUKTI.** Rantai proses pengambilan NDVI per titik telah dijalankan hingga menghasilkan berkas CSV:
 - Pembacaan/pembangkitan koordinat titik: `ee.FeatureCollection.randomPoints` dengan `seed=42` sebanyak 500 titik (`Untitled3.ipynb` sel 1) dan 300 titik (`Untitled3.ipynb` sel 3).
-- Pengambilan citra Sentinel-2: `COPERNICUS/S2_SR_HARMONIZED` yang dibatasi oleh `lombok_tengah` dan dwilahayakan dengan `mask_awan` berbasis `SCL` (kelas 3, 8, 9, 10, 11 disingkirkan).
+- Pengambilan citra Sentinel-2: `COPERNICUS/S2_SR_HARMONIZED` yang dibatasi oleh `lombok_tengah` dan diwilayahi dengan `mask_awan` berbasis `SCL` (kelas 3, 8, 9, 10, 11 disingkirkan).
 - Perhitungan NDVI: `tambah_ndvi` dengan `normalizedDifference(['B8', 'B4'])`.
 - Ekstraksi pada titik: komposit median per musim/bulan dilanjutkan `reduceRegion` (`mean`, `max`, `min`, skala 10 m) pada geometri titik, dengan kolom `vh_mean`, `vv_mean`, `hujan_total`, `hari_kering`, dan `elevasi`.
 - Penyimpanan hasil: kedua notebook mencetak konfirmasi penyimpanan (`fitur_musiman_titik_2021_2025.csv` dan `fitur_bulanan_2021_2025_revisi.csv`), dan kedua berkas hadir di workspace dengan 2.500×19 serta 18.000×16 baris/kolom. Pada tingkat kabupaten, `Untitled2.ipynb` sel 9–10 juga menghasilkan `hasil_gee/ndvi_s2_bulanan.csv` (5×2).
@@ -134,36 +134,45 @@ Dengan demikian, status yang dapat dinyatakan saat ini adalah: **ekstraksi NDVI 
 
 ```text
 eart-citra/
-├── requirements.txt                        # Dependensi Python eksternal
-├── .env.example                            # Template variabel lingkungan GEE (placeholder)
-├── .gitignore                              # Mengecualikan .env dan checkpoint
-├── Untitled.ipynb                          # Eksplorasi awal S2 NDII & ekspor GEE (gagal)
-├── Untitled1.ipynb                         # Perbaikan aset S2 harmonized & ekspor ulang (gagal)
-├── Untitled2.ipynb                         # Analisis kabupaten: GAUL, WorldCover, S1/S2, CHIRPS
-├── Untitled3.ipynb                         # Ekstraksi fitur per titik: musiman & bulanan
-├── pipeline_label_proksi_padi.ipynb        # Rancangan pipeline titik sawah → label proksi
-├── data_sawah_lombok.csv                   # 100 koordinat, kolom NDVI kosong (asal belum terverifikasi)
-├── titik_sawah_mentah.csv                  # 600 titik kandidat sawah
-├── s1_vh_vv_lombok_tengah.csv              # Deret S1 descending (duplikat hasil_gee)
-├── fitur_musiman_titik_2021_2025.csv       # 2.500 baris fitur musiman per titik
-├── fitur_bulanan_2021_2025_revisi.csv      # 18.000 baris fitur bulanan per titik
-├── hasil_gee/                              # 10 CSV keluaran Untitled2.ipynb
-│   ├── chirps_harian.csv
-│   ├── chirps_mingguan.csv
-│   ├── gabungan_ndvi_s1_bulanan.csv
-│   ├── ndvi_s2_bulanan.csv
-│   ├── s1_ascending_jumlah_per_bulan.csv
-│   ├── s1_bulanan_descending.csv
-│   ├── s1_descending_jumlah_per_bulan.csv
-│   ├── s1_vh_vv_per_tanggal.csv
-│   ├── s1_vh_vv_per_tanggal_ascending.csv
-│   ├── uji_hujan_vh.csv
-│   └── .ipynb_checkpoints/                 # 2 checkpoint CSV (chirps_harian, uji_hujan_vh)
-├── .ipynb_checkpoints/                     # 5 checkpoint notebook + 1 checkpoint CSV
-└── .git/                                   # Satu commit ("Commit pertama")
+├── README.md, TODO.md, requirements.txt, .env.example, .gitignore
+├── data/
+│   ├── raw/
+│   │   └── data_sawah_lombok.csv              # 100 koordinat, NDVI 100% NaN (asal belum terverifikasi)
+│   ├── interim/
+│   │   ├── titik_sawah_mentah.csv             # 600 titik kandidat sawah
+│   │   ├── s1_vh_vv_lombok_tengah.csv         # Deret S1 descending (identik dengan hasil_gee)
+│   │   └── hasil_gee/                         # 10 CSV agregasi kabupaten
+│   │       ├── chirps_harian.csv
+│   │       ├── chirps_mingguan.csv
+│   │       ├── gabungan_ndvi_s1_bulanan.csv
+│   │       ├── ndvi_s2_bulanan.csv
+│   │       ├── s1_ascending_jumlah_per_bulan.csv
+│   │       ├── s1_bulanan_descending.csv
+│   │       ├── s1_descending_jumlah_per_bulan.csv
+│   │       ├── s1_vh_vv_per_tanggal.csv
+│   │       ├── s1_vh_vv_per_tanggal_ascending.csv
+│   │       └── uji_hujan_vh.csv
+│   └── processed/
+│       ├── fitur_bulanan_2021_2025_revisi.csv # 18.000 × 16 fitur bulanan per titik
+│       └── fitur_musiman_titik_2021_2025.csv  # 2.500 × 19 fitur musiman per titik
+├── notebooks/
+│   ├── 01_sentinel2_ndii_exploration.ipynb       # ← Untitled.ipynb
+│   ├── 02_regional_multisensor_timeseries.ipynb  # ← Untitled2.ipynb
+│   ├── 03_spatiotemporal_feature_extraction.ipynb# ← Untitled3.ipynb
+│   └── 04_proxy_label_pipeline.ipynb             # ← pipeline_label_proksi_padi.ipynb
+├── src/
+│   ├── data/{__init__.py,load_data.py}           # Registry & pemuat dataset kanonik
+│   ├── preprocessing/{__init__.py,spatial_validation.py}
+│   ├── features/{__init__.py,ndvi_extraction.py} # NDVI buffer 20 m + audit kualitas
+│   ├── labeling/{__init__.py,proxy_label.py}     # Ambang baseline & fungsi label (deferred)
+│   └── utils/{paths.py,validation.py}            # Path kanonik, checksum, scanner, audit
+├── outputs/{figures/,tables/,maps/}
+│   └── tables/audit_*.csv                        # 6 tabel audit lokal
+├── docs/{data_dictionary.md,methodology.md}
+└── .git/
 ```
 
-Tidak ada script Python `.py` maupun direktori model hasil pelatihan. Konfigurasi lingkungan disediakan melalui `.env.example`, `.gitignore`, dan `requirements.txt`.
+`Untitled1.ipynb`, 5 checkpoint `.ipynb`, dan 3 checkpoint CSV duplikat dihapus setelah persetujuan pengguna. Seluruh path CSV di keempat notebook kini memakai konstanta dari `src/utils/paths.py`; modul GEE di `src/` memuat `ee` secara *lazy* sehingga audit lokal tetap berjalan tanpa `earthengine-api`, `geemap`, maupun `geopandas`. Belum ada direktori model hasil pelatihan.
 
 ## 7. Teknologi dan Library
 
@@ -190,9 +199,9 @@ Platform dan dataset eksternal: Google Earth Engine (GEE), Google Drive ekspor, 
 
 ## 8. Status Proyek
 
-**Selesai (berbukti):** delimitasi Lombok Tengah dan cropland; ekstraksi dan penyimpanan 15 CSV fitur/deret waktu Sentinel-1, Sentinel-2 NDVI, dan CHIRPS (agregat kabupaten maupun titik); tabel titik kandidat sawah (`titik_sawah_mentah.csv`); rancangan terstruktur pipeline label proksi beserta uji sensitivitas ambang (`pipeline_label_proksi_padi.ipynb`).
+**Selesai (berbukti):** delimitasi Lombok Tengah dan cropland; ekstraksi dan penyimpanan 15 CSV fitur/deret waktu Sentinel-1, Sentinel-2 NDVI, dan CHIRPS (agregat kabupaten maupun titik); tabel titik kandidat sawah (`titik_sawah_mentah.csv`); rancangan terstruktur pipeline label proksi beserta uji sensitivitas ambang (`04_proxy_label_pipeline.ipynb`); **refactoring struktur folder, 4 notebook berlabel fungsi, modul `src/`, dan 6 tabel audit kualitas lokal** dengan checksum 15 CSV identik sebelum/sesudah pemindahan.
 
-**Belum selesai / belum terverifikasi:** validasi lapang atau visual titik sawah; *spatial join* kecamatan (gagal karena shapefile tidak ada); ekspor NDII S2 (gagal karena cakupan autentikasi); ekstraksi 9 musim S1 *ascending* (gagal karena batas konekurensi GEE); integrasi ENSO/IOD; perhitungan label proksi pada data asli; pemeriksaan distribusi dan kualitas label; penyatuan menjadi dataset ML final; pelatihan, evaluasi, validasi lintas musim, analisis faktor, dan peta risiko.
+**Belum selesai / belum terverifikasi:** validasi lapang atau visual titik sawah; *spatial join* kecamatan (gagal karena shapefile tidak ada); ekspor NDII S2 (gagal karena cakupan autentikasi); ekstraksi 9 musim S1 *ascending* (gagal karena batas konkurensi GEE); eksekusi ulang GEE untuk NDVI buffer 20 m + `n_obs_ndvi` (modul siap, belum dijalankan sesuai keputusan pengguna); integrasi ENSO/IOD; perhitungan label proksi pada data asli (**ditunda** sampai titik sawah dan NDVI diperbaiki, ambang baseline tidak diubah); pemeriksaan distribusi dan kualitas label; penyatuan menjadi dataset ML final; pelatihan, evaluasi, validasi lintas musim, analisis faktor, dan peta risiko.
 
 ## 9. Instalasi dan Cara Menjalankan
 
@@ -230,13 +239,17 @@ Platform dan dataset eksternal: Google Earth Engine (GEE), Google Drive ekspor, 
 
    Untuk ekspor ke Google Drive diperlukan cakupan OAuth Drive; kegagalan `insufficient authentication scopes` yang tersimpan pada output error `Untitled.ipynb` dan `Untitled1.ipynb` menunjukkan token lama belum mencakup izin tersebut. Semua output autentikasi (termasuk URL otorisasi, kode verifikasi OAuth, dan pesan penyimpanan token) telah dibersihkan dari notebook. Apabila menjalankan `ee.Authenticate()` kembali, **hapus output sel autentikasi sebelum menyimpan atau membagikan notebook**.
 
-4. Jalankan notebook sesuai ketergantungan:
-   - `Untitled2.ipynb` — prasyarat `titik`/`lombok_tengah`, menghasilkan seluruh CSV di `hasil_gee/` dan `s1_vh_vv_lombok_tengah.csv`.
-   - `Untitled3.ipynb` — sel 1 menghasilkan `fitur_musiman_titik_2021_2025.csv`; sel 3 menghasilkan `fitur_bulanan_2021_2025_revisi.csv`.
-   - `pipeline_label_proksi_padi.ipynb` — sel 4 menghasilkan `titik_sawah_mentah.csv`. Sel 6 memerlukan berkas tambahan `batas_kecamatan_lombok_tengah.shp` yang **tidak disertakan**; sel 8 memerlukan `titik_ee` dari sel 6; sel 10 memerlukan `fitur_bulanan_sawah_2019_2025.csv` dari sel 8. Karena itu notebook ini **belum dapat dijalankan utuh** tanpa menyiapkan shapefile dan menjalankan sel 8 terlebih dahulu.
-   - `Untitled.ipynb` dan `Untitled1.ipynb` bersifat eksploratif (NDII 2024) dan saat ini berakhir pada error autentikasi ekspor.
+4. Jalankan notebook di `notebooks/` dari root proyek (bootstrap menambahkan root ke `sys.path` dan mengimpor konstanta `src.utils.paths`):
+   - `02_regional_multisensor_timeseries.ipynb` — prasyarat `titik`/`lombok_tengah`, menghasilkan seluruh CSV di `data/interim/hasil_gee/` dan `data/interim/s1_vh_vv_lombok_tengah.csv`.
+   - `03_spatiotemporal_feature_extraction.ipynb` — sel 1 menghasilkan `data/processed/fitur_musiman_titik_2021_2025.csv`; sel 3 menghasilkan `data/processed/fitur_bulanan_2021_2025_revisi.csv`.
+   - `04_proxy_label_pipeline.ipynb` — sel 4 menghasilkan `data/interim/titik_sawah_mentah.csv`. Sel 6 memerlukan `data/raw/batas_kecamatan_lombok_tengah.shp` yang **tidak disertakan**; sel 8 memerlukan `titik_ee` dari sel 6; sel 10 memerlukan `data/processed/fitur_bulanan_sawah_2019_2025.csv` dari sel 8. Notebook ini **belum dapat dijalankan utuh** tanpa menyiapkan shapefile dan menjalankan sel 8 terlebih dahulu.
+   - `01_sentinel2_ndii_exploration.ipynb` bersifat eksploratif (NDII 2024) dan saat ini berakhir pada error autentikasi ekspor; `Untitled1.ipynb` telah dihapus.
 
-## 10. Keterbatasan Analisis Awal
+5. Audit lokal tanpa GEE (memakai `pandas`/`numpy` yang terpasang):
+   ```bash
+   python -c "from src.utils.validation import audit_project; print(audit_project())"
+   ```
+   Modul `src/features/ndvi_extraction.py` dan `src/preprocessing/spatial_validation.py` menyediakan fungsi GEE (`ee` diimpor hanya saat fungsi dipanggil) dengan `BUFFER_M = 20` dan `enforce_limit=True` pada pengambilan titik; `src/labeling/proxy_label.py` menolak menghitung label final sampai dipanggil eksplisit dengan `confirm_inputs_ready=True`.
 
 ## 10. Keterbatasan Analisis Awal
 
@@ -246,5 +259,19 @@ Platform dan dataset eksternal: Google Earth Engine (GEE), Google Drive ekspor, 
 4. **Celah citra optik:** 1.729 dari 18.000 baris bulanan (9,61%) memiliki NDVI `NaN`; Februari 2026 pada agregasi kabupaten seluruhnya tertutup awan. Interpolasi linear maksimal 2 bulan diusulkan pada sel 10 pipeline, namun dapat membiaskan identifikasi anomali bila celah beruntun.
 5. **Inkonsistensi dan duplikasi data:** `titik_sawah_mentah.csv` berisi 600 titik meskipun `N_TITIK = 300`; `data_sawah_lombok.csv` memiliki kolom `NDVI` seluruh kosong dan asalnya tidak terverifikasi; `s1_vh_vv_lombok_tengah.csv` identik dengan `hasil_gee/s1_vh_vv_per_tanggal.csv`; koordinat `lat`/`lon` pada dataset bulanan dan musiman menunjukkan variasi presisi desimal antarperiode meskipun berasal dari 300 dan 500 titik unik (setelah pembulatan 6 desimal).
 6. **Keterbatasan spasial dan waktu:** agregasi kabupaten menggunakan satu rata-rata untuk seluruh cropland sehingga tidak menangkap variasi antar-kecamatan; batas kecamatan/desa belum tersedia (`kecamatan` dan `desa` hanya placeholder); aset GEE `FAO/GAUL/2015/level2` dan `COPERNICUS/S2_SR` telah dinyatakan deprecated dalam output notebook.
-7. **Keamanan dan reproduktivitas:** output autentikasi (URL otorisasi, kode verifikasi OAuth, pesan token) dan Project ID hardcoded telah dibersihkan dari notebook dan kini dikonfigurasi melalui `.env` (`GEE_PROJECT_ID`); `requirements.txt`, `.env.example`, dan `.gitignore` sudah tersedia. Kredensial OAuth yang pernah tercatat pada riwayat Git atau yang masih aktif tetap memerlukan pencabutan/rotasi manual oleh pemilik akun. Beberapa sel berakhir pada error (`insufficient authentication scopes`, `NameError: data_tabel`, `Too many concurrent aggregations`, `DataSourceError: batas_kecamatan_lombok_tengah.shp`).
+7. **Keamanan dan reproduktivitas:** output autentikasi (URL otorisasi, kode verifikasi OAuth, pesan token) dan Project ID hardcoded telah dibersihkan dari pohon kerja saat ini dan kini dikonfigurasi melalui `.env` (`GEE_PROJECT_ID`); `requirements.txt`, `.env.example`, `.gitignore`, dan pemindai `src/utils/validation.py::scan_sensitive_info` sudah tersedia (0 temuan pada pohon kerja). Kredensial OAuth yang pernah tercatat pada riwayat Git `ab41ea4` atau yang masih aktif tetap memerlukan pencabutan/rotasi manual oleh pemilik akun. Beberapa sel berakhir pada error (`insufficient authentication scopes`, `NameError: data_tabel`, `Too many concurrent aggregations`, `DataSourceError: batas_kecamatan_lombok_tengah.shp`).
 8. **Belum ada indikator iklim global:** ENSO dan IOD belum diintegrasikan, sehingga analisis risiko saat ini hanya mempertimbangkan curah hujan CHIRPS, backscatter radar, NDVI, dan elevasi.
+
+## 11. Hasil Audit Kualitas Data Lokal
+
+Tabel lengkap tersimpan di `outputs/tables/` (`audit_dataset_inventory.csv`, `audit_sawah_points.csv`, `audit_coordinate_overlap.csv`, `audit_ndvi_quality.csv`, `audit_label_readiness.csv`, `audit_checksum_baseline.csv`). Temuan utama:
+
+| Aspek | Hasil audit | Implikasi |
+|---|---|---|
+| Integritas pemindahan | 15/15 CSV, multiset SHA256 identik sebelum/sesudah relokasi | Tidak ada isi dataset yang berubah |
+| `data_sawah_lombok.csv` | 100 titik, `NDVI` 100% `NaN`, 25 titik di luar perkiraan bbox Lombok Tengah (0 di luar pulau Lombok), 0 duplikat | Asal-usul tetap belum terverifikasi; jangan dipakai sebagai label/fitur |
+| `titik_sawah_mentah.csv` | 600 titik unik (padahal `N_TITIK = 300`), 64/600 (10,67%) di luar bbox perkiraan, 0 duplikat | Perlu pembatasan jumlah titik + verifikasi batas wilayah/visual |
+| Keselarasan identitas titik | **0 koordinat irisan** antara 600 titik sawah mentah dengan 300 titik bulanan maupun 500 titik musiman | Tabel fitur existing **bukan** berasal dari `titik_sawah_mentah.csv`; jangan digabung berdasarkan koordinat tanpa ekstraksi ulang |
+| NDVI bulanan | 1.729/18.000 `NaN` (9,61%); 688 nilai < 0 (min `-1,0`); 16.271/16.271 grup (100%) `mean=max=min` | Degenerasi satu piksel 10 m; wajib ekstraksi ulang dengan `BUFFER_M = 20`, `n_obs_ndvi`, dan pemeriksaan outlier |
+| NDVI musiman | 2.500/2.500 grup (100%) `mean=max=min`; 98 nilai < 0; min `-0,57476`, max `0,90183` | Sama: belum representatif luas lahan sawah |
+| Label proksi | `label_gagal` 0 non-`NaN` di kedua tabel; `fitur_bulanan_sawah_2019_2025.csv` dan `dataset_model_padi.csv` tidak ada | Eksekusi ditunda sesuai persetujuan; ambang `PCT_BATAS=-0,20`, `Z_BATAS=-1,0`, `MIN_MUSIM_BASE=3` dipertahankan |
