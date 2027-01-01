@@ -25,7 +25,7 @@ Arah pengembangan selanjutnya (belum terimplementasi) adalah integrasi indikator
 
 ## 4. Sumber dan Struktur Data
 
-Seluruh data merupakan berkas CSV hasil ekspor/ekstraksi Google Earth Engine dan tabel lokal. Tidak ditemukan berkas `.py`, `environment.yml`, `pyproject.toml`, atau `requirements.txt` di workspace. Tabel berikut merangkum 15 dataset CSV aktif (5 di root dan 10 di `hasil_gee/`); terdapat pula 3 berkas duplikat checkpoint CSV di folder `.ipynb_checkpoints/`.
+Seluruh data merupakan berkas CSV hasil ekspor/ekstraksi Google Earth Engine dan tabel lokal. Tidak ditemukan berkas `.py`, `environment.yml`, atau `pyproject.toml`; dependensi Python kini dideklarasikan pada `requirements.txt` dan konfigurasi lingkungan pada `.env.example`. Tabel berikut merangkum 15 dataset CSV aktif (5 di root dan 10 di `hasil_gee/`); terdapat pula 3 berkas duplikat checkpoint CSV di folder `.ipynb_checkpoints/`.
 
 ### 4.1 Dataset pada root workspace
 
@@ -109,10 +109,34 @@ Alur di bawah ini merekonstruksi urutan aktual berdasarkan isi sel notebook, buk
 | Dataset final untuk ML | **Belum tersedia** (`dataset_model_padi.csv` tidak ada) |
 | Pelatihan & evaluasi model | **Belum dilakukan** |
 
+### 5.7 Status Ekstraksi NDVI per Titik: Keberhasilan Teknis vs Kelayakan Fitur
+
+Perlu membedakan secara tegas dua hal yang sering tertukar:
+
+**A. Keberhasilan ekstraksi secara teknis — TERBUKTI.** Rantai proses pengambilan NDVI per titik telah dijalankan hingga menghasilkan berkas CSV:
+- Pembacaan/pembangkitan koordinat titik: `ee.FeatureCollection.randomPoints` dengan `seed=42` sebanyak 500 titik (`Untitled3.ipynb` sel 1) dan 300 titik (`Untitled3.ipynb` sel 3).
+- Pengambilan citra Sentinel-2: `COPERNICUS/S2_SR_HARMONIZED` yang dibatasi oleh `lombok_tengah` dan dwilahayakan dengan `mask_awan` berbasis `SCL` (kelas 3, 8, 9, 10, 11 disingkirkan).
+- Perhitungan NDVI: `tambah_ndvi` dengan `normalizedDifference(['B8', 'B4'])`.
+- Ekstraksi pada titik: komposit median per musim/bulan dilanjutkan `reduceRegion` (`mean`, `max`, `min`, skala 10 m) pada geometri titik, dengan kolom `vh_mean`, `vv_mean`, `hujan_total`, `hari_kering`, dan `elevasi`.
+- Penyimpanan hasil: kedua notebook mencetak konfirmasi penyimpanan (`fitur_musiman_titik_2021_2025.csv` dan `fitur_bulanan_2021_2025_revisi.csv`), dan kedua berkas hadir di workspace dengan 2.500×19 serta 18.000×16 baris/kolom. Pada tingkat kabupaten, `Untitled2.ipynb` sel 9–10 juga menghasilkan `hasil_gee/ndvi_s2_bulanan.csv` (5×2).
+
+**B. Kelayakan NDVI sebagai fitur penelitian — BELUM TERVALIDASI.** Keberhasilan teknis di atas **tidak** serta-merta membuktikan bahwa nilai NDVI layak dipakai sebagai prediktor pertumbuhan padi. Berdasarkan pemeriksaan data aktual:
+- **Missing value:** 1.729 dari 18.000 baris bulanan (9,61%) memiliki `ndvi_mean/max/min = NaN`; pada agregasi kabupaten, `2026-02` bernilai `NaN` karena seluruh 6 citra Februari tertutup awan 98,2–100% (`Untitled2.ipynb` sel 11). `fitur_musiman_titik_2021_2025.csv` tidak memiliki `NaN` pada kolom NDVI.
+- **Konsistensi spasial/statistik:** `ndvi_mean = ndvi_max = ndvi_min` pada seluruh 2.500 baris musiman dan 90,4% baris bulanan, menandakan sampel satu piksel 10 m, bukan luas lahan; perbaikan berupa penyangga `BUFFER_M = 20` m dan `n_obs_ndvi` baru dirancang pada `pipeline_label_proksi_padi.ipynb` sel 7–8 dan belum dieksekusi.
+- **Kewajaran rentang nilai:** `fitur_bulanan_2021_2025_revisi.csv` memiliki NDVI minimum `-1,0` dan maksimum `0,95745` (rata-rata `0,5374`); `fitur_musiman_titik_2021_2025.csv` berkisar `-0,57476` hingga `0,90183` (rata-rata `0,5610`). Nilai negatif, termasuk batas bawah teoretis `-1,0`, memerlukan pemeriksaan outlier/artifact masker awan dan atmosfer sebelum digunakan.
+- **Kesesuaian fase tanam:** dataset bulanan mencakup seluruh 12 bulan kalender (termasuk musim kemarau) tanpa penanda fase pertumbuhan padi; dataset musiman mengagregasi Nov–Apr menjadi satu nilai tunggal sehingga tidak memisahkan fase vegetatif, generatif, dan panen. Belum ada evaluasi keselarasan waktu pengamatan dengan fenologi padi.
+- **Kualitas citra & kelengkapan temporal:** tidak tersedia catatan jumlah pengamatan valid per titik/bulan (`n_obs_ndvi`) pada dataset yang sudah ada, tidak ada uji kelengkapan deret waktu per titik, dan belum ada analisis sensitivitas terhadap tutupan awan selain pemeriksaan Februari 2026 di `Untitled2.ipynb` sel 11.
+- **Kesesuaian lokasi:** titik pada `Untitled3.ipynb` tidak dibatasi ke lahan sawah (elevasi hingga 2.261–2.384 m), sehingga nilai NDVI dapat berasal dari tutupan lahan non-padi.
+
+Dengan demikian, status yang dapat dinyatakan saat ini adalah: **ekstraksi NDVI per titik berhasil secara teknis, tetapi kelayakannya sebagai fitur penelitian masih memerlukan validasi lebih lanjut** (pemeriksaan missing value dan outlier, konsistensi temporal, keselarasan fase tanam, kualitas awan, serta kurasi titik sawah).
+
 ## 6. Struktur Folder dan File
 
 ```text
 eart-citra/
+├── requirements.txt                        # Dependensi Python eksternal
+├── .env.example                            # Template variabel lingkungan GEE (placeholder)
+├── .gitignore                              # Mengecualikan .env dan checkpoint
 ├── Untitled.ipynb                          # Eksplorasi awal S2 NDII & ekspor GEE (gagal)
 ├── Untitled1.ipynb                         # Perbaikan aset S2 harmonized & ekspor ulang (gagal)
 ├── Untitled2.ipynb                         # Analisis kabupaten: GAUL, WorldCover, S1/S2, CHIRPS
@@ -139,7 +163,7 @@ eart-citra/
 └── .git/                                   # Satu commit ("Commit pertama")
 ```
 
-Tidak ada script Python `.py`, file konfigurasi lingkungan, atau direktori model hasil pelatihan.
+Tidak ada script Python `.py` maupun direktori model hasil pelatihan. Konfigurasi lingkungan disediakan melalui `.env.example`, `.gitignore`, dan `requirements.txt`.
 
 ## 7. Teknologi dan Library
 
@@ -156,6 +180,7 @@ Library eksternal yang benar-benar diimpor di notebook:
 | `numpy` | `numpy` | Operasi numerik & placeholder `np.nan` | `Untitled3.ipynb`, `pipeline_label_proksi_padi.ipynb` |
 | `matplotlib` | `matplotlib` | Grafik NDVI, backscatter, hujan | `Untitled2.ipynb` |
 | `scipy` | `scipy` | `scipy.stats.spearmanr` | `Untitled2.ipynb` |
+| `dotenv` | `python-dotenv` | Membaca `GEE_PROJECT_ID` dari file `.env` | Semua notebook |
 
 Standard library yang digunakan: `os`, `time` (tidak dicantumkan dalam `requirements.txt`).
 
@@ -171,29 +196,47 @@ Platform dan dataset eksternal: Google Earth Engine (GEE), Google Drive ekspor, 
 
 ## 9. Instalasi dan Cara Menjalankan
 
-1. Siapkan lingkungan Python 3 (notebook disusun pada Python 3.14.3) dan instal dependensi:
+1. Siapkan lingkungan Python 3 (notebook disusun pada Python 3.14.3) dan instal seluruh dependensi dari `requirements.txt`:
 
    ```bash
    pip install -r requirements.txt
    ```
 
-2. Autentikasi Google Earth Engine pada lingkungan notebook:
+2. Buat file `.env` di root workspace berdasarkan template `.env.example`, lalu isi dengan Project ID Google Cloud yang terhubung ke Google Earth Engine:
 
-   ```python
-   import ee
-   ee.Authenticate()
-   ee.Initialize(project='<PROJECT_ID_GEE_ANDA>')
+   ```bash
+   cp .env.example .env
    ```
 
-   Notebook menyertakan `project='29809100671'` (ID proyek penulis). Untuk ekspor ke Google Drive diperlukan cakupan OAuthDrive; kegagalan `insufficient authentication scopes` pada `Untitled.ipynb` dan `Untitled1.ipynb` menunjukkan token yang tersimpan belum mencakup izin tersebut.
+   Isi `.env` (file ini masuk `.gitignore` dan **tidak boleh di-commit**):
 
-3. Jalankan notebook secara berurutan sesuai ketergantungan:
+   ```text
+   GEE_PROJECT_ID=<project-id-google-cloud-anda>
+   ```
+
+   Seluruh notebook memuat variabel tersebut melalui `load_dotenv()` dan memanggil `ee.Initialize(project=os.environ["GEE_PROJECT_ID"])`; tidak ada lagi Project ID yang ditulis langsung di source code atau output notebook.
+
+3. Autentikasi Google Earth Engine:
+
+   ```python
+   import os
+   from dotenv import load_dotenv
+   import ee
+
+   load_dotenv()
+   ee.Authenticate()
+   ee.Initialize(project=os.environ["GEE_PROJECT_ID"])
+   ```
+
+   Untuk ekspor ke Google Drive diperlukan cakupan OAuth Drive; kegagalan `insufficient authentication scopes` yang tersimpan pada output error `Untitled.ipynb` dan `Untitled1.ipynb` menunjukkan token lama belum mencakup izin tersebut. Semua output autentikasi (termasuk URL otorisasi, kode verifikasi OAuth, dan pesan penyimpanan token) telah dibersihkan dari notebook. Apabila menjalankan `ee.Authenticate()` kembali, **hapus output sel autentikasi sebelum menyimpan atau membagikan notebook**.
+
+4. Jalankan notebook sesuai ketergantungan:
    - `Untitled2.ipynb` — prasyarat `titik`/`lombok_tengah`, menghasilkan seluruh CSV di `hasil_gee/` dan `s1_vh_vv_lombok_tengah.csv`.
    - `Untitled3.ipynb` — sel 1 menghasilkan `fitur_musiman_titik_2021_2025.csv`; sel 3 menghasilkan `fitur_bulanan_2021_2025_revisi.csv`.
    - `pipeline_label_proksi_padi.ipynb` — sel 4 menghasilkan `titik_sawah_mentah.csv`. Sel 6 memerlukan berkas tambahan `batas_kecamatan_lombok_tengah.shp` yang **tidak disertakan**; sel 8 memerlukan `titik_ee` dari sel 6; sel 10 memerlukan `fitur_bulanan_sawah_2019_2025.csv` dari sel 8. Karena itu notebook ini **belum dapat dijalankan utuh** tanpa menyiapkan shapefile dan menjalankan sel 8 terlebih dahulu.
    - `Untitled.ipynb` dan `Untitled1.ipynb` bersifat eksploratif (NDII 2024) dan saat ini berakhir pada error autentikasi ekspor.
 
-Perhatian: `ee.Authenticate()` dalam notebook menghasilkan kode verifikasi OAuth yang tersimpan di output sel. Hapus output tersebut sebelum membagikan atau meng-commit notebook.
+## 10. Keterbatasan Analisis Awal
 
 ## 10. Keterbatasan Analisis Awal
 
@@ -203,5 +246,5 @@ Perhatian: `ee.Authenticate()` dalam notebook menghasilkan kode verifikasi OAuth
 4. **Celah citra optik:** 1.729 dari 18.000 baris bulanan (9,61%) memiliki NDVI `NaN`; Februari 2026 pada agregasi kabupaten seluruhnya tertutup awan. Interpolasi linear maksimal 2 bulan diusulkan pada sel 10 pipeline, namun dapat membiaskan identifikasi anomali bila celah beruntun.
 5. **Inkonsistensi dan duplikasi data:** `titik_sawah_mentah.csv` berisi 600 titik meskipun `N_TITIK = 300`; `data_sawah_lombok.csv` memiliki kolom `NDVI` seluruh kosong dan asalnya tidak terverifikasi; `s1_vh_vv_lombok_tengah.csv` identik dengan `hasil_gee/s1_vh_vv_per_tanggal.csv`; koordinat `lat`/`lon` pada dataset bulanan dan musiman menunjukkan variasi presisi desimal antarperiode meskipun berasal dari 300 dan 500 titik unik (setelah pembulatan 6 desimal).
 6. **Keterbatasan spasial dan waktu:** agregasi kabupaten menggunakan satu rata-rata untuk seluruh cropland sehingga tidak menangkap variasi antar-kecamatan; batas kecamatan/desa belum tersedia (`kecamatan` dan `desa` hanya placeholder); aset GEE `FAO/GAUL/2015/level2` dan `COPERNICUS/S2_SR` telah dinyatakan deprecated dalam output notebook.
-7. **Keamanan dan reproduktivitas:** output notebook menyimpan kode verifikasi OAuth GEE dan ID proyek hardcoded; tidak ada file `requirements.txt`, lockfile, atau skrip reproduksi sebelum dokumentasi ini dibuat; beberapa sel berakhir pada error (`insufficient authentication scopes`, `NameError: data_tabel`, `Too many concurrent aggregations`, `DataSourceError: batas_kecamatan_lombok_tengah.shp`).
+7. **Keamanan dan reproduktivitas:** output autentikasi (URL otorisasi, kode verifikasi OAuth, pesan token) dan Project ID hardcoded telah dibersihkan dari notebook dan kini dikonfigurasi melalui `.env` (`GEE_PROJECT_ID`); `requirements.txt`, `.env.example`, dan `.gitignore` sudah tersedia. Kredensial OAuth yang pernah tercatat pada riwayat Git atau yang masih aktif tetap memerlukan pencabutan/rotasi manual oleh pemilik akun. Beberapa sel berakhir pada error (`insufficient authentication scopes`, `NameError: data_tabel`, `Too many concurrent aggregations`, `DataSourceError: batas_kecamatan_lombok_tengah.shp`).
 8. **Belum ada indikator iklim global:** ENSO dan IOD belum diintegrasikan, sehingga analisis risiko saat ini hanya mempertimbangkan curah hujan CHIRPS, backscatter radar, NDVI, dan elevasi.
